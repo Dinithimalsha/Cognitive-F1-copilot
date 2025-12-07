@@ -1,0 +1,323 @@
+.componentHealthPanel {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.5),
+        0 0 1px rgba(255, 255, 255, 0.1) inset;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px);
+    position: relative;
+    overflow: hidden;
+}
+
+.componentHealthPanel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(0, 255, 135, 0.3) 50%,
+            transparent 100%);
+}
+
+.panelHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.panelTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: -0.5px;
+}
+
+.titleIcon {
+    font-size: 24px;
+    filter: drop-shadow(0 0 8px rgba(0, 255, 135, 0.4));
+}
+
+.avgHealthBadge {
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-variant-numeric: tabular-nums;
+}
+
+.loadingState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: #808080;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #00ff87;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.healthGrid {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Health Bar Styling */
+.healthBarContainer {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 14px;
+    padding: 18px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.healthBarContainer:hover {
+    background: rgba(255, 255, 255, 0.06);
+    transform: translateX(6px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.healthBarHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.healthIcon {
+    font-size: 20px;
+    filter: drop-shadow(0 0 6px currentColor);
+}
+
+.healthLabel {
+    flex: 1;
+    color: #e0e0e0;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.2px;
+}
+
+.healthValue {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 10px currentColor;
+}
+
+.healthBarTrack {
+    height: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+    position: relative;
+}
+
+.healthBarTrack::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 100%;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.1) 50%,
+            transparent 100%);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.healthBarFill {
+    height: 100%;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+}
+
+.healthBarFill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.2) 50%,
+            transparent 100%);
+}
+
+/* Status Colors */
+.status-healthy .healthBarFill {
+    background: linear-gradient(90deg, #00ff87 0%, #60efff 100%);
+    box-shadow:
+        0 0 20px rgba(0, 255, 135, 0.4),
+        0 0 40px rgba(0, 255, 135, 0.2) inset;
+}
+
+.status-healthy .healthIcon {
+    color: #00ff87;
+}
+
+.status-degrading .healthBarFill {
+    background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+    box-shadow:
+        0 0 20px rgba(255, 215, 0, 0.4),
+        0 0 40px rgba(255, 215, 0, 0.2) inset;
+}
+
+.status-degrading .healthIcon {
+    color: #ffd700;
+}
+
+.status-warning .healthBarFill {
+    background: linear-gradient(90deg, #ff6b35 0%, #ff8c42 100%);
+    box-shadow:
+        0 0 20px rgba(255, 107, 53, 0.5),
+        0 0 40px rgba(255, 107, 53, 0.2) inset;
+}
+
+.status-warning .healthIcon {
+    color: #ff6b35;
+}
+
+.status-critical .healthBarFill {
+    background: linear-gradient(90deg, #ff006e 0%, #ff0054 100%);
+    box-shadow:
+        0 0 25px rgba(255, 0, 110, 0.6),
+        0 0 50px rgba(255, 0, 110, 0.3) inset;
+    animation: pulse-critical 1.2s infinite;
+}
+
+.status-critical .healthIcon {
+    color: #ff006e;
+    animation: pulse-critical 1.2s infinite;
+}
+
+@keyframes pulse-critical {
+
+    0%,
+    100% {
+        opacity: 1;
+        filter: drop-shadow(0 0 8px currentColor);
+    }
+
+    50% {
+        opacity: 0.6;
+        filter: drop-shadow(0 0 4px currentColor);
+    }
+}
+
+.healthBarStatus {
+    font-size: 13px;
+    color: #b0b0b0;
+    font-weight: 500;
+}
+
+/* Failure Risk Warning */
+.failureRiskWarning {
+    margin-top: 24px;
+    background: linear-gradient(135deg, rgba(255, 0, 110, 0.15) 0%, rgba(255, 0, 84, 0.08) 100%);
+    border: 2px solid rgba(255, 0, 110, 0.3);
+    border-radius: 14px;
+    padding: 20px;
+    animation: warning-pulse 2s infinite;
+}
+
+@keyframes warning-pulse {
+
+    0%,
+    100% {
+        border-color: rgba(255, 0, 110, 0.3);
+        box-shadow: 0 0 20px rgba(255, 0, 110, 0.2);
+    }
+
+    50% {
+        border-color: rgba(255, 0, 110, 0.5);
+        box-shadow: 0 0 30px rgba(255, 0, 110, 0.4);
+    }
+}
+
+.warningHeader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.warningIcon {
+    font-size: 24px;
+    animation: pulse-critical 1.2s infinite;
+}
+
+.warningTitle {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ff006e;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.warningText {
+    color: #ffaac8;
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .componentHealthPanel {
+        padding: 20px;
+    }
+
+    .panelTitle {
+        font-size: 18px;
+    }
+
+    .healthLabel {
+        font-size: 13px;
+    }
+
+    .healthValue {
+        font-size: 16px;
+    }
+}

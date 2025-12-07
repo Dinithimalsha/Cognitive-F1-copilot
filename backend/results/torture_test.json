@@ -1,0 +1,38 @@
+{
+  "test_config": {
+    "n_laps": 50,
+    "power_level": 1.0,
+    "timestamp": "2025-12-05T23:16:05.096410"
+  },
+  "lap_data": [
+    {
+      "lap": 1,
+      "step": 1000,
+      "health": {
+        "mgu_k": 99.92659605268588,
+        "battery": 99.99730508133666,
+        "aero": 99.9074432620002,
+        "ice": 99.98006374999697
+      },
+      "reward": 9.85,
+      "stress_penalty": -0.15,
+      "failure_penalty": 0.0
+    }
+  ],
+  "component_degradation": {
+    "mgu_k": [
+      99.92659605268588
+    ],
+    "battery": [
+      99.99730508133666
+    ],
+    "aero": [
+      99.9074432620002
+    ],
+    "ice": [
+      99.98006374999697
+    ]
+  },
+  "failures": [],
+  "oracle_predictions": {}
+}

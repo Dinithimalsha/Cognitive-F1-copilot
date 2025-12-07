@@ -1,0 +1,186 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # Message Broker - Apache Kafka
+  # ============================================================================
+  
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: f1-copilot-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    volumes:
+      - zookeeper-data:/var/lib/zookeeper/data
+      - zookeeper-logs:/var/lib/zookeeper/log
+    networks:
+      - f1-copilot-network
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: f1-copilot-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      # Performance tuning for high-frequency telemetry (100Hz+)
+      KAFKA_COMPRESSION_TYPE: lz4
+      KAFKA_BATCH_SIZE: 65536
+      KAFKA_LINGER_MS: 10
+      KAFKA_LOG_RETENTION_HOURS: 168
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+      - ./kafka:/etc/kafka/custom-configs
+    networks:
+      - f1-copilot-network
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions", "--bootstrap-server", "localhost:9092"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================================
+  # Time-Series Database - TimescaleDB
+  # ============================================================================
+  
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: f1-copilot-timescaledb
+    environment:
+      POSTGRES_DB: f1_telemetry
+      POSTGRES_USER: f1_user
+      POSTGRES_PASSWORD: f1_secure_password_change_me
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescaledb-data:/var/lib/postgresql/data
+      - ./timescaledb/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - f1-copilot-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U f1_user -d f1_telemetry"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: postgres -c shared_preload_libraries=timescaledb -c max_connections=200
+
+  # ============================================================================
+  # Caching Layer - Redis
+  # ============================================================================
+  
+  redis:
+    image: redis:7-alpine
+    container_name: f1-copilot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - f1-copilot-network
+    command: redis-server --appendonly yes --maxmemory 2gb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ============================================================================
+  # Ray Cluster - Distributed RL Training
+  # ============================================================================
+  
+  ray-head:
+    image: rayproject/ray:2.8.0-py310-gpu
+    container_name: f1-copilot-ray-head
+    ports:
+      - "6379:6379"  # Ray GCS
+      - "8265:8265"  # Ray Dashboard
+      - "10001:10001"  # Ray Client
+    volumes:
+      - ../backend:/workspace
+      - ray-data:/tmp/ray
+    networks:
+      - f1-copilot-network
+    command: ray start --head --dashboard-host=0.0.0.0 --block
+    environment:
+      RAY_ENABLE_RECORD_ACTOR_TASK_LOGGING: 1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # ============================================================================
+  # Backend API - FastAPI Service
+  # ============================================================================
+  
+  backend-api:
+    build:
+      context: ../backend
+      dockerfile: ../infrastructure/docker/Dockerfile.backend
+    container_name: f1-copilot-backend
+    depends_on:
+      - kafka
+      - timescaledb
+      - redis
+    ports:
+      - "8000:8000"
+      - "8001:8001"  # WebSocket
+    volumes:
+      - ../backend:/app
+      - ../models:/models
+    networks:
+      - f1-copilot-network
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      TIMESCALEDB_HOST: timescaledb
+      TIMESCALEDB_PORT: 5432
+      TIMESCALEDB_DATABASE: f1_telemetry
+      TIMESCALEDB_USER: f1_user
+      TIMESCALEDB_PASSWORD: f1_secure_password_change_me
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RAY_ADDRESS: ray-head:10001
+      LOG_LEVEL: INFO
+    command: uvicorn src.api.main:app --host 0.0.0.0 --port 8000 --reload
+
+# ============================================================================
+# Networks
+# ============================================================================
+
+networks:
+  f1-copilot-network:
+    driver: bridge
+    name: f1-copilot-network
+
+# ============================================================================
+# Volumes
+# ============================================================================
+
+volumes:
+  zookeeper-data:
+    name: f1-copilot-zookeeper-data
+  zookeeper-logs:
+    name: f1-copilot-zookeeper-logs
+  kafka-data:
+    name: f1-copilot-kafka-data
+  timescaledb-data:
+    name: f1-copilot-timescaledb-data
+  redis-data:
+    name: f1-copilot-redis-data
+  ray-data:
+    name: f1-copilot-ray-data

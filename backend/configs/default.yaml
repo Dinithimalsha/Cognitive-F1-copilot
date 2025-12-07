@@ -1,0 +1,139 @@
+# Default Configuration for F1 2026 Simulation Environment
+# ===========================================================
+
+simulation:
+  # Physics engine settings
+  physics:
+    frequency: 100  # Hz - simulation update rate
+    time_scale: 1.0  # Real-time multiplier
+    enable_telemetry_logging: true
+    
+  # 2026 Vehicle Configuration
+  vehicle:
+    mass: 800  # kg (with driver)
+    wheelbase: 3.6  # meters
+    track_width: 2.0  # meters
+    drag_coefficient: 0.7  # Baseline Cd in Z-mode
+    downforce_coefficient: 3.5  # Baseline Cl in Z-mode
+    
+  # Powertrain (2026 Regulations)
+  powertrain:
+    ice_max_power: 400  # kW (approximately 536 hp)
+    mgu_k_max_power: 350  # kW (significantly increased from 2024)
+    battery_capacity: 4.0  # MJ
+    deployment_strategy: "intelligent"  # intelligent, aggressive, conservative
+    
+  # Active Aerodynamics (2026 Regulations)
+  aerodynamics:
+    x_mode:  # Low drag mode
+      drag_coefficient: 0.55
+      downforce_coefficient: 2.8
+      activation_speed_threshold: 200  # km/h
+      
+    z_mode:  # High downforce mode
+      drag_coefficient: 0.85
+      downforce_coefficient: 4.2
+      
+  # Tire Model
+  tires:
+    compounds:
+      - SOFT
+      - MEDIUM
+      - HARD
+      - INTERMEDIATE
+      - WET
+    degradation_rate: 0.025  # per lap
+    optimal_temperature: 90  # Celsius
+    
+# Training Configuration
+# ======================
+
+training:
+  # Hierarchical RL Architecture
+  hierarchical:
+    # Macro Layer (Race Strategy)
+    macro:
+      algorithm: "PPO"
+      learning_rate: 0.0003
+      gamma: 0.99
+      horizon: 1000  # Steps per policy update
+      num_sgd_iter: 10
+      
+    # Meso Layer (Lap Strategy)
+    meso:
+      algorithm: "SAC"
+      learning_rate: 0.0003
+      gamma: 0.995
+      buffer_size: 100000
+      
+    # Micro Layer (Real-time Monitoring)
+    micro:
+      algorithm: "PPO"
+      learning_rate: 0.0001
+      gamma: 0.99
+      
+  # Distributed Training
+  distributed:
+    num_workers: 4
+    num_gpus: 1
+    num_cpus_per_worker: 2
+    
+  # Training Schedule
+  schedule:
+    total_timesteps: 10000000
+    checkpoint_frequency: 100000
+    evaluation_frequency: 50000
+    
+# Bayesian Optimization Configuration
+# ====================================
+
+bayesian_optimization:
+  # Gaussian Process Settings
+  gaussian_process:
+    kernel: "Matern"
+    nu: 2.5
+    lengthscale_prior: "gamma"
+    
+  # Acquisition Function
+  acquisition:
+    function: "ExpectedImprovement"
+    num_restarts: 5
+    raw_samples: 512
+    
+  # Simulation Budget
+  budget:
+    max_simulations_per_week: 100
+    cost_per_cfd_hour: 1.0  # Normalized units
+    prioritize_high_impact: true
+
+# Legal/Compliance Configuration
+# ===============================
+
+compliance:
+  fia_article_27_1:
+    mode: "strict"  # strict, permissive 
+    allowed_signals:
+      - "DASHBOARD_LED_BLUE"
+      - "DASHBOARD_LED_YELLOW"
+      - "DASHBOARD_LED_RED"
+      - "PIT_CONFIRM_TONE"
+    prohibited_signals:
+      - "DIRECT_INSTRUCTION"
+      - "TELEMETRY_COACHING"
+      
+  logging:
+    log_all_communications: true
+    audit_trail: true
+
+# Logging Configuration
+# ======================
+
+logging:
+  level: "INFO"
+  format: "json"
+  outputs:
+    - console
+    - file
+  file_rotation:
+    max_bytes: 10485760  # 10 MB
+    backup_count: 5

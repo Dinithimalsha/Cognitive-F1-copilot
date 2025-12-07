@@ -1,0 +1,35 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.3",
+	"Category": "Research",
+	"Description": "Cognitive F1 2026 Race Co-Pilot - AI-powered race strategy visualization",
+	"Modules": [
+		{
+			"Name": "CognitiveF1Copilot",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine",
+				"CoreUObject"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "LiveLink",
+			"Enabled": true
+		},
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "WebSocketNetworking",
+			"Enabled": true
+		}
+	],
+	"TargetPlatforms": [
+		"Windows"
+	],
+	"EpicSampleNameHash": "0"
+}

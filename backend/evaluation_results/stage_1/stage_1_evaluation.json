@@ -1,0 +1,10 @@
+{
+  "stage": 1,
+  "n_episodes": 20,
+  "completion_rate": 0.0,
+  "mean_episode_length": 204.4,
+  "mean_speed_kmh": 48.069057960099165,
+  "mean_reward": 2216.925429084563,
+  "passed": false,
+  "threshold_required": 80.0
+}

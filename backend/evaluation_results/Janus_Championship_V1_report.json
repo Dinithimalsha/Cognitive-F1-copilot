@@ -1,0 +1,23 @@
+{
+  "agent_name": "Janus_Championship_V1",
+  "model_path": "training_runs/Janus_Championship_V1_20251204_194510/models/best/best_model",
+  "n_episodes": 10,
+  "lap_time_stats": {
+    "mean": 0.0,
+    "std": 0.0,
+    "best": Infinity
+  },
+  "safety": {
+    "completion_rate": 0.0,
+    "violations_per_lap": 0.5,
+    "crash_rate": 1.0
+  },
+  "efficiency": {
+    "energy_efficiency": 0.0,
+    "average_speed": 0.0
+  },
+  "quality": {
+    "smoothness": 0.0,
+    "racing_line_error": 0.0
+  }
+}
